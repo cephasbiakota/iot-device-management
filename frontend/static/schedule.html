@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Schedule Firmware Update</title>
+  </head>
+  <body>
+    <h2>Schedule Firmware Update (minimal)</h2>
+    <form id="form">
+      <label>Device Group ID: <input id="group" required /></label><br />
+      <label>Firmware Version: <input id="version" required /></label><br />
+      <label>Scheduled At (ISO, optional): <input id="scheduled_at" /></label><br />
+      <button type="submit">Create</button>
+    </form>
+    <pre id="out"></pre>
+    <script>
+      const form = document.getElementById('form');
+      const out = document.getElementById('out');
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const payload = {
+          device_group_id: document.getElementById('group').value,
+          firmware_version: document.getElementById('version').value,
+          scheduled_at: document.getElementById('scheduled_at').value || null
+        };
+        const res = await fetch('/api/firmware/schedules', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer allow-device-update' }, body: JSON.stringify(payload)
+        });
+        const body = await res.text();
+        out.textContent = `status: ${res.status}\n${body}`;
+      });
+    </script>
+  </body>
+</html>
